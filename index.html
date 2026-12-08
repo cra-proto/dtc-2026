@@ -5,75 +5,55 @@ dateModified: 2026-11-20
 dateIssued: 2026-11-20
 nositesearch: true
 nomenu: true
-breadcrumbs: false
+breadcrumbs : false
 feedback: false
 share: false
 noFooterContextual: true
 noFooterCorporate: true
 noFooterMain: true
+sitemapExclude: true
+css:
+  - href: "https://use.fontawesome.com/releases/v5.15.4/css/all.css"
+    integrity: "sha384-DyZ88mC6Up2uqS4h/KRgHuoeGwBcD4Ng9SiP4dIRy0EXTlnuz47vAwmeGwVChigm"
+    crossorigin: "anonymous"
+  - href: "/core-prototype/source/css/treeview.css"
+script:
+  - src: "/core-prototype/source/scripts/wb-treeview.js"
 ---
-
-<div class="mrgn-tp-md">
+<div class="mrgn-tp-md brdr-bttm">
     <div class="row">
-        <ul class="toc lst-spcd col-md-12">
-            <li class="col-md-4 col-sm-6"><a class="list-group-item active" data-exit="false" href="{{ site.github.repository_url }}">GitHub repository</a></li>
-        </ul>
+        <div class="col-md-12 mrgn-tp-sm mrgn-bttm-sm">
+            <ul class="btn-toolbar list-inline mrgn-bttm-sm" role="toolbar">
+                <li><a class="btn btn-primary" target="_blank" data-exit="false" href="{{ site.github.repository_url }}/tree/main">GitHub repository</a></li>
+                <li><a class="btn btn-default" target="_blank" data-exit="false" href="https://vscode.dev/github/{{ site.github.repository_nwo }}/tree/main">Edit repository online</a></li>
+                <li><a class="btn btn-default" target="_blank" data-exit="false" href="{{ site.url }}/core-prototype/resources/tools/">Developer options</a></li>
+            </ul>
+        </div>
     </div>
 </div>
-{% comment %} Separate English and French pages {% endcomment %}
-{% assign englishPages = site.pages | where_exp: "p", "p.url contains '/en/'" | sort: "url" %}
-{% assign frenchPages = site.pages | where_exp: "p", "p.url contains '/fr/'" | sort: "url" %}
+<h2 class="mrgn-tp-md" id="tree_header">Sitemap (treeview)</h2>
+<p>All links will open in a new tab</p>
+<div class="wb-filter">
+    <div class="mrgn-tp-lg mrgn-bttm-md">
+        <div class="form-inline">
+            <button type="button" id="btn-expand-all" data-tree-target="#tree1" data-tree-action="expandall" class="btn btn-default mrgn-rght-sm">Expand All</button>
+            <button type="button" id="btn-collapse-all" data-tree-target="#tree1" data-tree-action="collapseall" class="btn btn-default">Collapse All</button>
+        </div>
+    </div>
+    <section id="treeview">
+        {%- comment -%}
 
-{% if frenchPages.size > 0 %}
-    {% comment %} Two-column layout {% endcomment %}
-    {% comment %} Track which French pages we've already paired {% endcomment %}
-    {% assign pairedFrenchUrls = "" | split: "" %}
-    
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>English</th>
-                <th>Français</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for enPage in englishPages %}
-            <tr>
-                <td><a href="{{ site.baseurl }}{{ enPage.url }}">{{ enPage.title | default: enPage.url }}</a></td>
-                <td>
-                {% assign foundFrench = false %}
-                {% if enPage.altLangPage %}
-                    {% comment %} Look up French page by English altLangPage {% endcomment %}
-                    {% for frPage in frenchPages %}
-                        {% if enPage.altLangPage contains frPage.url %}
-                            <a href="{{ site.baseurl }}{{ frPage.url }}">{{ frPage.title | default: frPage.url }}</a>
-                            {% assign pairedFrenchUrls = pairedFrenchUrls | push: frPage.url %}
-                            {% assign foundFrench = true %}
-                            {% break %}
-                        {% endif %}
-                    {% endfor %}
-                {% endif %}
-                {% unless foundFrench %}<i class="fa fa-minus"></i>{% endunless %}
-                </td>
-            </tr>
-        {% endfor %}
-        
-        {% comment %} Add unpaired French pages {% endcomment %}
-        {% for frPage in frenchPages %}
-            {% unless pairedFrenchUrls contains frPage.url %}
-                <tr>
-                    <td><i class="fa fa-minus"></i></td>
-                    <td><a href="{{ site.baseurl }}{{ frPage.url }}">{{ frPage.title | default: frPage.url }}</a></td>
-                </tr>
-            {% endunless %}
-        {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    {% comment %} Single-column layout (English only) {% endcomment %}
-    <ul>
-    {% for enPage in englishPages %}
-        <li><a href="{{ site.baseurl }}{{ enPage.url }}">{{ enPage.title | default: enPage.url }}</a></li>
-    {% endfor %}
-    </ul>
-{% endif %}
+        - tree_id           [String] : The unique ID attribute applied to the root <ul> tree layout. Necessary to identify where the "Expand All" and "Collapse All" buttons apply. (Required)
+        - tree_label        [String] : The target ID attribute containing the text label/header applied to the aria-labelledby. (Required)
+        - extensions        [String] : Have the sitemap generate with all standard Jekyll pages and any static files that match these extensions (comma-separated, e.g., ".html, .pdf"). If this parameter is omitted (nil), all non Jekyll files are excluded by default. But if explicitly set to "", "*", or ".*", than all file extensions are permitted. (Optional)
+        - include_path      [String] : Limits the sitemap generation to only these folders/paths (comma-separated, e.g., "en, fr"). If omitted or empty, the sitemap is generated for all folders in the repository. (Optional)
+        - exclude_filepath  [String] : Excludes the listed folders/paths or files (comma-separated, e.g., "robots.txt, /en/home.html") from being shown on the sitemap. (Optional)
+        - show_labels       [Boolean] : (Default: true) Toggles whether labels (e.g., "static") are shown before some links. (Optional)
+
+        "sitemapExclude: true" in the FrontMatter section of any page will hide that page from displaying on the sitemap.
+
+        {%- endcomment -%}
+
+        {% include sitemap.liquid tree_id="tree1" tree_label="tree_header" extensions=".html, .pdf" exclude_filepath="/robot.txt" %}
+    </section>
+</div>
