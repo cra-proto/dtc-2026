@@ -34,7 +34,7 @@ modifiedLinkList: "/dtc-2026/source/data/exclude-redirect-links.json"
 relativeExternalLinks: false
 testBanner: true
 sitemap:
- en: "/index.html"
+ en: "/dtc-2026/index.html"
 
 # Page front matter defaults
 defaults:
